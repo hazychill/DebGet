@@ -12,8 +12,8 @@ Describe "Download-DebPackage" {
             [PSCustomObject]@{
                 Type         = 'deb'
                 Uri          = 'http://archive.ubuntu.com/ubuntu/'
-                Suite        = 'jammy'
-                Component    = 'main'
+                Suite        = 'jammy-updates'
+                Component    = 'restricted'
                 Architecture = 'amd64'
             }
         )
@@ -23,10 +23,10 @@ Describe "Download-DebPackage" {
 
         $outputDirectory = New-Item -Path (Join-Path -Path 'TestDrive:' -ChildPath 'out') -ItemType Directory
         # 依存解決せずに指定されたパッケージをダウンロード
-        Download-DebPackage -Name 'libc6' -OutputDirectory $outputDirectory.FullName -NoDependency
+        Download-DebPackage -Name 'libnvidia-cfg1-390' -OutputDirectory $outputDirectory.FullName -NoDependency
 
-        ($outputDirectory | Get-ChildItem -File).Length | Should -Be 1
-        ($outputDirectory | Get-ChildItem -File).Name | Should -Match '^libc6_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File).Length | Should -Be 1
+        @($outputDirectory | Get-ChildItem -File)[0].Name | Should -Match '^libnvidia-cfg1-390_.*_amd64\.deb$'
     }
 
     It "Downloads package with dependency" {
@@ -46,6 +46,13 @@ Describe "Download-DebPackage" {
                 Component    = 'main'
                 Architecture = 'amd64'
             }
+            [PSCustomObject]@{
+                Type         = 'deb'
+                Uri          = 'http://archive.ubuntu.com/ubuntu/'
+                Suite        = 'jammy-updates'
+                Component    = 'restricted'
+                Architecture = 'amd64'
+            }
         )
 
         # 設定されたリポジトリからパッケージ一覧を取得する
@@ -53,12 +60,14 @@ Describe "Download-DebPackage" {
 
         $outputDirectory = New-Item -Path (Join-Path -Path 'TestDrive:' -ChildPath 'out') -ItemType Directory
         # 指定されたパッケージに加えて依存するパッケージも同時にダウンロード
-        Download-DebPackage -Name 'libc6' -OutputDirectory $outputDirectory.FullName
+        Download-DebPackage -Name 'libnvidia-cfg1-390' -OutputDirectory $outputDirectory.FullName
 
-        ($outputDirectory | Get-ChildItem -File).Length | Should -Be 3
-        ($outputDirectory | Get-ChildItem -File | Sort-Object Name)[0] | Should -Match '^gcc-12-base_.*_amd64\.deb$'
-        ($outputDirectory | Get-ChildItem -File | Sort-Object Name)[1] | Should -Match '^libc6_.*_amd64\.deb$'
-        ($outputDirectory | Get-ChildItem -File | Sort-Object Name)[2] | Should -Match '^libgcc-s1_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File).Length | Should -Be 5
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[0].Name | Should -Match '^gcc-12-base_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[1].Name | Should -Match '^libc6_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[2].Name | Should -Match '^libcrypt1_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[3].Name | Should -Match '^libgcc-s1_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[4].Name | Should -Match '^libnvidia-cfg1-390_.*_amd64\.deb$'
     }
 
     It "Downloads multiple packages without dependendy" {
@@ -67,7 +76,7 @@ Describe "Download-DebPackage" {
             [PSCustomObject]@{
                 Type         = 'deb'
                 Uri          = 'http://archive.ubuntu.com/ubuntu/'
-                Suite        = 'jammy'
+                Suite        = 'jammy-updates'
                 Component    = 'main'
                 Architecture = 'amd64'
             }
@@ -75,7 +84,7 @@ Describe "Download-DebPackage" {
                 Type         = 'deb'
                 Uri          = 'http://archive.ubuntu.com/ubuntu/'
                 Suite        = 'jammy-updates'
-                Component    = 'main'
+                Component    = 'restricted'
                 Architecture = 'amd64'
             }
         )
@@ -85,11 +94,11 @@ Describe "Download-DebPackage" {
 
         $outputDirectory = New-Item -Path (Join-Path -Path 'TestDrive:' -ChildPath 'out') -ItemType Directory
         # 複数のパッケージを指定してダウンロード
-        Download-DebPackage -Name 'libc6', 'libaom-dev' -OutputDirectory $outputDirectory.FullName -NoDependency
+        Download-DebPackage -Name 'libnvidia-cfg1-390', 'advancecomp' -OutputDirectory $outputDirectory.FullName -NoDependency
 
-        ($outputDirectory | Get-ChildItem -File).Length | Should -Be 2
-        ($outputDirectory | Get-ChildItem -File | Sort-Object Name)[0] | Should -Match '^libaom-dev_.*_amd64\.deb$'
-        ($outputDirectory | Get-ChildItem -File | Sort-Object Name)[1] | Should -Match '^libc6_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File).Length | Should -Be 2
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[0].Name | Should -Match '^advancecomp_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[1].Name | Should -Match '^libnvidia-cfg1-390_.*_amd64\.deb$'
     }
 
     It "Downloads multiple packages with dependency" {
@@ -109,6 +118,13 @@ Describe "Download-DebPackage" {
                 Component    = 'main'
                 Architecture = 'amd64'
             }
+            [PSCustomObject]@{
+                Type         = 'deb'
+                Uri          = 'http://archive.ubuntu.com/ubuntu/'
+                Suite        = 'jammy-updates'
+                Component    = 'restricted'
+                Architecture = 'amd64'
+            }
         )
 
         # 設定されたリポジトリからパッケージ一覧を取得する
@@ -116,14 +132,17 @@ Describe "Download-DebPackage" {
 
         $outputDirectory = New-Item -Path (Join-Path -Path 'TestDrive:' -ChildPath 'out') -ItemType Directory
         # 複数のパッケージを指定して依存パッケージも含めてダウンロード
-        Download-DebPackage -Name 'libc6', 'libaom-dev' -OutputDirectory $outputDirectory.FullName
+        Download-DebPackage -Name 'libnvidia-cfg1-390', 'advancecomp' -OutputDirectory $outputDirectory.FullName
 
-        ($outputDirectory | Get-ChildItem -File).Length | Should -Be 5
-        ($outputDirectory | Get-ChildItem -File | Sort-Object Name)[0] | Should -Match '^libaom3_.*_amd64\.deb$'
-        ($outputDirectory | Get-ChildItem -File | Sort-Object Name)[1] | Should -Match '^libaom-dev_.*_amd64\.deb$'
-        ($outputDirectory | Get-ChildItem -File | Sort-Object Name)[2] | Should -Match '^libc6_.*_amd64\.deb$'
-        ($outputDirectory | Get-ChildItem -File | Sort-Object Name)[3] | Should -Match '^libgcc-s1_.*_amd64\.deb$'
-        ($outputDirectory | Get-ChildItem -File | Sort-Object Name)[4] | Should -Match '^gcc-12-base_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File).Length | Should -Be 8
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[0].Name | Should -Match '^advancecomp_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[1].Name | Should -Match '^gcc-12-base_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[2].Name | Should -Match '^libc6_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[3].Name | Should -Match '^libcrypt1_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[4].Name | Should -Match '^libgcc-s1_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[5].Name | Should -Match '^libnvidia-cfg1-390_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[6].Name | Should -Match '^libstdc\+\+6_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[7].Name | Should -Match '^zlib1g_.*_amd64\.deb$'
     }
 
     It "Failed to download if package not found in repositories set" {
@@ -132,8 +151,8 @@ Describe "Download-DebPackage" {
             [PSCustomObject]@{
                 Type         = 'deb'
                 Uri          = 'http://archive.ubuntu.com/ubuntu/'
-                Suite        = 'jammy'
-                Component    = 'main'
+                Suite        = 'jammy-updates'
+                Component    = 'restricted'
                 Architecture = 'amd64'
             }
         )
@@ -143,7 +162,7 @@ Describe "Download-DebPackage" {
 
         $outputDirectory = New-Item -Path (Join-Path -Path 'TestDrive:' -ChildPath 'out') -ItemType Directory
         # 設定したリポジトリに存在しないパッケージをダウンロード
-        { Download-DebPackage -Name 'libgcc-s1' -OutputDirectory $outputDirectory.FullName -NoDependency } | Should -Throw "Failed to download. Package not found: libgcc-s1"
+        { Download-DebPackage -Name 'advancecomp' -OutputDirectory $outputDirectory.FullName -NoDependency } | Should -Throw "Failed to download. Package not found: advancecomp"
     }
 
     It "Failed to download if dependency package not found in repositories set" {
@@ -152,8 +171,8 @@ Describe "Download-DebPackage" {
             [PSCustomObject]@{
                 Type         = 'deb'
                 Uri          = 'http://archive.ubuntu.com/ubuntu/'
-                Suite        = 'jammy'
-                Component    = 'main'
+                Suite        = 'jammy-updates'
+                Component    = 'restricted'
                 Architecture = 'amd64'
             }
         )
@@ -163,7 +182,7 @@ Describe "Download-DebPackage" {
 
         $outputDirectory = New-Item -Path (Join-Path -Path 'TestDrive:' -ChildPath 'out') -ItemType Directory
         # 設定したリポジトリに存在しない依存パッケージを含むパッケージをダウンロード
-        { Download-DebPackage -Name 'libc6' -OutputDirectory $outputDirectory.FullName } | Should -Throw "Failed to download. Dependency packages not found: libgcc-s1"
+        { Download-DebPackage -Name 'libnvidia-compute-535' -OutputDirectory $outputDirectory.FullName } | Should -Throw "Failed to download. Dependency packages not found: libc6, libgcc-s1, libssl3"
     }
 
     It "Failed to download if repository not set" {
