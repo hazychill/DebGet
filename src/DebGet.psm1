@@ -14,9 +14,9 @@ function Set-DebRepository {
 }
 
 function Get-VersionSegments([string]$v) {
-    $matches = [regex]::Matches($v, '\d+|\D+')
+    $mc = [regex]::Matches($v, '\d+|\D+')
     $segments = @()
-    foreach ($m in $matches) {
+    foreach ($m in $mc) {
         $segments += $m.Value
     }
     return $segments
@@ -84,7 +84,8 @@ function Compare-DebVersion([string]$v1, [string]$v2) {
             $n2 = [bigint]::Parse($s2)
             $cmp = $n1.CompareTo($n2)
             if ($cmp -ne 0) { return $cmp }
-        } else {
+        }
+        else {
             $cmp = Compare-DebString $s1 $s2
             if ($cmp -ne 0) { return $cmp }
         }
@@ -137,7 +138,8 @@ function Update-DebRepository {
                         if ($lastField) {
                             $pkg[$lastField] += "`n" + $matches[1]
                         }
-                    } elseif ($line -match '^([^:]+):\s*(.*)$') {
+                    }
+                    elseif ($line -match '^([^:]+):\s*(.*)$') {
                         $lastField = $matches[1].Trim()
                         $pkg[$lastField] = $matches[2].Trim()
                     }
@@ -149,7 +151,8 @@ function Update-DebRepository {
                     
                     if (-not $script:packages.ContainsKey($name)) {
                         $script:packages[$name] = $pkg
-                    } else {
+                    }
+                    else {
                         $existingPkg = $script:packages[$name]
                         if ((Compare-DebVersion $pkg.Version $existingPkg.Version) -gt 0) {
                             $script:packages[$name] = $pkg
@@ -241,7 +244,8 @@ function Download-DebPackage {
         foreach ($n in $Name) {
             [void]$toDownload.Add($n)
         }
-    } else {
+    }
+    else {
         $queue = [System.Collections.Generic.Queue[string]]::new()
         $missingDeps = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
         
@@ -264,7 +268,8 @@ function Download-DebPackage {
                     if ($script:packages.ContainsKey($dep)) {
                         [void]$toDownload.Add($dep)
                         $queue.Enqueue($dep)
-                    } else {
+                    }
+                    else {
                         [void]$missingDeps.Add($dep)
                     }
                 }
