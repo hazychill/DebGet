@@ -13,7 +13,12 @@ function Set-DebRepository {
     $script:packages = @{}
 }
 
-function Get-VersionSegments([string]$v) {
+function Get-VersionSegments {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$v
+    )
     $mc = [regex]::Matches($v, '\d+|\D+')
     $segments = @()
     foreach ($m in $mc) {
@@ -22,7 +27,15 @@ function Get-VersionSegments([string]$v) {
     return $segments
 }
 
-function Compare-DebString([string]$s1, [string]$s2) {
+function Compare-DebString {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$s1,
+        
+        [Parameter(Mandatory = $true)]
+        [string]$s2
+    )
     if ($s1 -eq $s2) { return 0 }
     
     $len1 = $s1.Length
@@ -53,7 +66,15 @@ function Compare-DebString([string]$s1, [string]$s2) {
     return 0
 }
 
-function Compare-DebVersion([string]$v1, [string]$v2) {
+function Compare-DebVersion {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$v1,
+        
+        [Parameter(Mandatory = $true)]
+        [string]$v2
+    )
     if ($v1 -eq $v2) { return 0 }
     
     $e1 = 0; $e2 = 0
@@ -174,7 +195,12 @@ function Update-DebRepository {
     $script:packageListUpdated = $true
 }
 
-function Get-ParsedDependsString([string]$dependsStr) {
+function Get-ParsedDependsString {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$dependsStr
+    )
     if ([string]::IsNullOrWhiteSpace($dependsStr)) {
         return @()
     }
