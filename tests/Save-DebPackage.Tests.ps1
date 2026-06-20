@@ -1,4 +1,4 @@
-Describe "Download-DebPackage" {
+Describe "Save-DebPackage" {
     BeforeEach {
         Import-Module -Name (Join-Path -Path $PSScriptRoot -ChildPath '..', 'src', 'DebGet.psd1') -Force
         if (Test-Path 'TestDrive:\out') {
@@ -23,7 +23,7 @@ Describe "Download-DebPackage" {
 
         $outputDirectory = New-Item -Path (Join-Path -Path 'TestDrive:' -ChildPath 'out') -ItemType Directory
         # 依存解決せずに指定されたパッケージをダウンロード
-        Download-DebPackage -Name 'libnvidia-cfg1-390' -OutputDirectory $outputDirectory.FullName -NoDependency
+        Save-DebPackage -Name 'libnvidia-cfg1-390' -OutputDirectory $outputDirectory.FullName -NoDependency
 
         @($outputDirectory | Get-ChildItem -File).Length | Should -Be 1
         @($outputDirectory | Get-ChildItem -File)[0].Name | Should -Match '^libnvidia-cfg1-390_.*_amd64\.deb$'
@@ -60,7 +60,7 @@ Describe "Download-DebPackage" {
 
         $outputDirectory = New-Item -Path (Join-Path -Path 'TestDrive:' -ChildPath 'out') -ItemType Directory
         # 指定されたパッケージに加えて依存するパッケージも同時にダウンロード
-        Download-DebPackage -Name 'libnvidia-cfg1-390' -OutputDirectory $outputDirectory.FullName
+        Save-DebPackage -Name 'libnvidia-cfg1-390' -OutputDirectory $outputDirectory.FullName
 
         @($outputDirectory | Get-ChildItem -File).Length | Should -Be 5
         @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[0].Name | Should -Match '^gcc-12-base_.*_amd64\.deb$'
@@ -94,7 +94,7 @@ Describe "Download-DebPackage" {
 
         $outputDirectory = New-Item -Path (Join-Path -Path 'TestDrive:' -ChildPath 'out') -ItemType Directory
         # 複数のパッケージを指定してダウンロード
-        Download-DebPackage -Name 'libnvidia-cfg1-390', 'advancecomp' -OutputDirectory $outputDirectory.FullName -NoDependency
+        Save-DebPackage -Name 'libnvidia-cfg1-390', 'advancecomp' -OutputDirectory $outputDirectory.FullName -NoDependency
 
         @($outputDirectory | Get-ChildItem -File).Length | Should -Be 2
         @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[0].Name | Should -Match '^advancecomp_.*_amd64\.deb$'
@@ -132,7 +132,7 @@ Describe "Download-DebPackage" {
 
         $outputDirectory = New-Item -Path (Join-Path -Path 'TestDrive:' -ChildPath 'out') -ItemType Directory
         # 複数のパッケージを指定して依存パッケージも含めてダウンロード
-        Download-DebPackage -Name 'libnvidia-cfg1-390', 'advancecomp' -OutputDirectory $outputDirectory.FullName
+        Save-DebPackage -Name 'libnvidia-cfg1-390', 'advancecomp' -OutputDirectory $outputDirectory.FullName
 
         @($outputDirectory | Get-ChildItem -File).Length | Should -Be 8
         @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[0].Name | Should -Match '^advancecomp_.*_amd64\.deb$'
@@ -162,7 +162,7 @@ Describe "Download-DebPackage" {
 
         $outputDirectory = New-Item -Path (Join-Path -Path 'TestDrive:' -ChildPath 'out') -ItemType Directory
         # 設定したリポジトリに存在しないパッケージをダウンロード
-        { Download-DebPackage -Name 'advancecomp' -OutputDirectory $outputDirectory.FullName -NoDependency } | Should -Throw "Failed to download. Package not found: advancecomp"
+        { Save-DebPackage -Name 'advancecomp' -OutputDirectory $outputDirectory.FullName -NoDependency } | Should -Throw "Failed to download. Package not found: advancecomp"
     }
 
     It "Failed to download if dependency package not found in repositories set" {
@@ -182,13 +182,13 @@ Describe "Download-DebPackage" {
 
         $outputDirectory = New-Item -Path (Join-Path -Path 'TestDrive:' -ChildPath 'out') -ItemType Directory
         # 設定したリポジトリに存在しない依存パッケージを含むパッケージをダウンロード
-        { Download-DebPackage -Name 'libnvidia-compute-535' -OutputDirectory $outputDirectory.FullName } | Should -Throw "Failed to download. Dependency packages not found: libc6, libgcc-s1, libssl3"
+        { Save-DebPackage -Name 'libnvidia-compute-535' -OutputDirectory $outputDirectory.FullName } | Should -Throw "Failed to download. Dependency packages not found: libc6, libgcc-s1, libssl3"
     }
 
     It "Failed to download if repository not set" {
         $outputDirectory = New-Item -Path (Join-Path -Path 'TestDrive:' -ChildPath 'out') -ItemType Directory
         # リポジトリが設定されていない状態でパッケージをダウンロード
-        { Download-DebPackage -Name 'libc6' -OutputDirectory $outputDirectory.FullName } | Should -Throw "Failed to download. Repository not set"
+        { Save-DebPackage -Name 'libc6' -OutputDirectory $outputDirectory.FullName } | Should -Throw "Failed to download. Repository not set"
     }
 
     It "Failed to download if package list not updated" {
@@ -205,6 +205,6 @@ Describe "Download-DebPackage" {
 
         $outputDirectory = New-Item -Path (Join-Path -Path 'TestDrive:' -ChildPath 'out') -ItemType Directory
         # パッケージ一覧を更新せずにパッケージをダウンロード
-        { Download-DebPackage -Name 'libc6' -OutputDirectory $outputDirectory.FullName -NoDependency } | Should -Throw "Failed to download. Package list not updated"
+        { Save-DebPackage -Name 'libc6' -OutputDirectory $outputDirectory.FullName -NoDependency } | Should -Throw "Failed to download. Package list not updated"
     }
 }

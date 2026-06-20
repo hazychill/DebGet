@@ -174,7 +174,7 @@ function Update-DebRepository {
     $script:packageListUpdated = $true
 }
 
-function Parse-DependsString([string]$dependsStr) {
+function Get-ParsedDependsString([string]$dependsStr) {
     if ([string]::IsNullOrWhiteSpace($dependsStr)) {
         return @()
     }
@@ -206,7 +206,7 @@ function Parse-DependsString([string]$dependsStr) {
     return $packageNames
 }
 
-function Download-DebPackage {
+function Save-DebPackage {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory = $true)]
@@ -260,7 +260,7 @@ function Download-DebPackage {
             
             if ($pkgInfo.ContainsKey('Depends')) {
                 $dependsStr = $pkgInfo['Depends']
-                $deps = Parse-DependsString $dependsStr
+                $deps = Get-ParsedDependsString $dependsStr
                 foreach ($dep in $deps) {
                     if ($toDownload.Contains($dep) -or $missingDeps.Contains($dep)) {
                         continue
