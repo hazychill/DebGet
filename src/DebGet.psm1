@@ -30,10 +30,8 @@ function Get-VersionSegments {
 function Compare-DebString {
     [CmdletBinding()]
     param(
-        [Parameter(Mandatory = $true)]
         [string]$s1,
         
-        [Parameter(Mandatory = $true)]
         [string]$s2
     )
     if ($s1 -eq $s2) { return 0 }
@@ -107,7 +105,7 @@ function Compare-DebVersion {
             if ($cmp -ne 0) { return $cmp }
         }
         else {
-            $cmp = Compare-DebString $s1 $s2
+            $cmp = Compare-DebString -s1 $s1 -s2 $s2
             if ($cmp -ne 0) { return $cmp }
         }
     }
