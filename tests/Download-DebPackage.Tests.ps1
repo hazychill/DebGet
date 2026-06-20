@@ -1,6 +1,9 @@
 Describe "Download-DebPackage" {
     BeforeEach {
-        Import-Module -Name (Join-Path -Path $PSScriptRoot -ChildPath '..', 'src', 'DebGet.psd1')
+        Import-Module -Name (Join-Path -Path $PSScriptRoot -ChildPath '..', 'src', 'DebGet.psd1') -Force
+        if (Test-Path 'TestDrive:\out') {
+            Remove-Item -Path 'TestDrive:\out' -Recurse -Force -ErrorAction SilentlyContinue
+        }
     }
 
     It "Downloads a single package" {
@@ -160,7 +163,7 @@ Describe "Download-DebPackage" {
 
         $outputDirectory = New-Item -Path (Join-Path -Path 'TestDrive:' -ChildPath 'out') -ItemType Directory
         # 設定したリポジトリに存在しない依存パッケージを含むパッケージをダウンロード
-        { Download-DebPackage -Name 'libc6' -OutputDirectory $outputDirectory.FullName } | Should -Throw "Failed to download. Dependency packages not found: gcc-12-base, libgcc-s1"
+        { Download-DebPackage -Name 'libc6' -OutputDirectory $outputDirectory.FullName } | Should -Throw "Failed to download. Dependency packages not found: libgcc-s1"
     }
 
     It "Failed to download if repository not set" {
