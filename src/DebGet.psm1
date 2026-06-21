@@ -112,6 +112,58 @@ function Compare-DebVersion {
     return 0
 }
 
+function Expand-XzStream {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$InputPath,
+        
+        [Parameter(Mandatory = $true)]
+        [string]$OutputPath
+    )
+    # XZ ストリームヘッダー検証: 0xFD '7' 'z' 'X' 'Z' 0x00
+    $bytes = [System.IO.File]::ReadAllBytes($InputPath)
+    if ($bytes.Length -lt 6 -or
+        $bytes[0] -ne 0xFD -or $bytes[1] -ne 0x37 -or $bytes[2] -ne 0x7A -or
+        $bytes[3] -ne 0x58 -or $bytes[4] -ne 0x5A -or $bytes[5] -ne 0x00) {
+        throw "Not a valid XZ file: $InputPath"
+    }
+    
+    # xz コマンドが利用可能な場合はそれを使用
+    $xzCmd = Get-Command 'xz' -ErrorAction SilentlyContinue
+    if ($xzCmd) {
+        & xz --decompress --keep --stdout $InputPath | Set-Content -Path $OutputPath -Encoding Byte -AsByteStream
+        if ($LASTEXITCODE -ne 0) {
+            throw "xz decompression failed with exit code $LASTEXITCODE"
+        }
+        return
+    }
+    
+    # 7z コマンドが利用可能な場合はそれを使用
+    $sevenZipCmd = Get-Command '7z' -ErrorAction SilentlyContinue
+    if ($sevenZipCmd) {
+        $tempDir = [System.IO.Path]::GetTempPath()
+        $tempXzCopy = [System.IO.Path]::Combine($tempDir, [System.IO.Path]::GetRandomFileName() + '.xz')
+        Copy-Item -Path $InputPath -Destination $tempXzCopy
+        try {
+            & 7z e $tempXzCopy "-o$tempDir" -y 2>&1 | Out-Null
+            if ($LASTEXITCODE -ne 0) {
+                throw "7z decompression failed with exit code $LASTEXITCODE"
+            }
+            # 7z は拡張子 .xz を取り除いたファイルを生成する
+            $decompressedName = [System.IO.Path]::GetFileNameWithoutExtension($tempXzCopy)
+            $decompressedPath = [System.IO.Path]::Combine($tempDir, $decompressedName)
+            Move-Item -Path $decompressedPath -Destination $OutputPath -Force
+        }
+        finally {
+            if (Test-Path $tempXzCopy) { Remove-Item $tempXzCopy -ErrorAction SilentlyContinue }
+        }
+        return
+    }
+    
+    throw "XZ decompression is not available. Please install 'xz' or '7z' command-line tool."
+}
+
 function Update-DebRepository {
     [CmdletBinding()]
     param()
@@ -126,22 +178,52 @@ function Update-DebRepository {
             $baseUri += '/'
         }
         
-        $packagesUrl = "${baseUri}dists/$($repo.Suite)/$($repo.Component)/binary-$($repo.Architecture)/Packages.gz"
+        $binaryPath = "${baseUri}dists/$($repo.Suite)/$($repo.Component)/binary-$($repo.Architecture)"
+        $packagesXzUrl = "$binaryPath/Packages.xz"
+        $packagesGzUrl = "$binaryPath/Packages.gz"
         
-        $tempGz = [System.IO.Path]::GetTempFileName()
+        $tempArchive = [System.IO.Path]::GetTempFileName()
         $tempTxt = [System.IO.Path]::GetTempFileName()
         
+        $useXz = $false
+        
         try {
-            Write-Verbose "Downloading packages list from $packagesUrl"
-            Invoke-WebRequest -Uri $packagesUrl -OutFile $tempGz -UseBasicParsing
+            # まず Packages.xz のダウンロードを試みる
+            try {
+                Write-Verbose "Downloading packages list from $packagesXzUrl"
+                Invoke-WebRequest -Uri $packagesXzUrl -OutFile $tempArchive -UseBasicParsing -ErrorAction Stop
+                $useXz = $true
+            }
+            catch {
+                Write-Verbose "Packages.xz not available, falling back to Packages.gz: $_"
+                Write-Verbose "Downloading packages list from $packagesGzUrl"
+                Invoke-WebRequest -Uri $packagesGzUrl -OutFile $tempArchive -UseBasicParsing -ErrorAction Stop
+                $useXz = $false
+            }
             
-            $inputFS = [System.IO.File]::OpenRead($tempGz)
-            $outputFS = [System.IO.File]::Create($tempTxt)
-            $gzipStream = [System.IO.Compression.GZipStream]::new($inputFS, [System.IO.Compression.CompressionMode]::Decompress)
-            $gzipStream.CopyTo($outputFS)
-            $gzipStream.Dispose()
-            $outputFS.Dispose()
-            $inputFS.Dispose()
+            if ($useXz) {
+                # XZ 展開
+                try {
+                    Expand-XzStream -InputPath $tempArchive -OutputPath $tempTxt
+                }
+                catch {
+                    # XZ 展開失敗時は Packages.gz にフォールバック
+                    Write-Verbose "XZ decompression failed, falling back to Packages.gz: $_"
+                    Invoke-WebRequest -Uri $packagesGzUrl -OutFile $tempArchive -UseBasicParsing -ErrorAction Stop
+                    $useXz = $false
+                }
+            }
+            
+            if (-not $useXz) {
+                # GZip 展開
+                $inputFS = [System.IO.File]::OpenRead($tempArchive)
+                $outputFS = [System.IO.File]::Create($tempTxt)
+                $gzipStream = [System.IO.Compression.GZipStream]::new($inputFS, [System.IO.Compression.CompressionMode]::Decompress)
+                $gzipStream.CopyTo($outputFS)
+                $gzipStream.Dispose()
+                $outputFS.Dispose()
+                $inputFS.Dispose()
+            }
             
             $content = [System.IO.File]::ReadAllText($tempTxt, [System.Text.Encoding]::UTF8)
             $paragraphs = $content -split '\r?\n\r?\n'
@@ -181,11 +263,11 @@ function Update-DebRepository {
             }
         }
         catch {
-            Write-Error "Failed to update package list from $packagesUrl : $_"
+            Write-Error "Failed to update package list from $binaryPath : $_"
             throw
         }
         finally {
-            if (Test-Path $tempGz) { Remove-Item $tempGz -ErrorAction SilentlyContinue }
+            if (Test-Path $tempArchive) { Remove-Item $tempArchive -ErrorAction SilentlyContinue }
             if (Test-Path $tempTxt) { Remove-Item $tempTxt -ErrorAction SilentlyContinue }
         }
     }
