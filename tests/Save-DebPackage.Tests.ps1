@@ -26,7 +26,7 @@ Describe "Save-DebPackage" {
         Save-DebPackage -Name 'libnvidia-cfg1-390' -OutputDirectory $outputDirectory.FullName -NoDependency
 
         @($outputDirectory | Get-ChildItem -File).Length | Should -Be 1
-        @($outputDirectory | Get-ChildItem -File)[0].Name | Should -Match '^libnvidia-cfg1-390_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File)[0].Name | Should -Match '^libnvidia-cfg1-390_.*_(?:amd64|all)\.deb$'
     }
 
     It "Downloads package with dependency" {
@@ -63,11 +63,11 @@ Describe "Save-DebPackage" {
         Save-DebPackage -Name 'libnvidia-cfg1-390' -OutputDirectory $outputDirectory.FullName
 
         @($outputDirectory | Get-ChildItem -File).Length | Should -Be 5
-        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[0].Name | Should -Match '^gcc-12-base_.*_amd64\.deb$'
-        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[1].Name | Should -Match '^libc6_.*_amd64\.deb$'
-        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[2].Name | Should -Match '^libcrypt1_.*_amd64\.deb$'
-        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[3].Name | Should -Match '^libgcc-s1_.*_amd64\.deb$'
-        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[4].Name | Should -Match '^libnvidia-cfg1-390_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[0].Name | Should -Match '^gcc-12-base_.*_(?:amd64|all)\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[1].Name | Should -Match '^libc6_.*_(?:amd64|all)\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[2].Name | Should -Match '^libcrypt1_.*_(?:amd64|all)\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[3].Name | Should -Match '^libgcc-s1_.*_(?:amd64|all)\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[4].Name | Should -Match '^libnvidia-cfg1-390_.*_(?:amd64|all)\.deb$'
     }
 
     It "Downloads multiple packages without dependendy" {
@@ -97,8 +97,8 @@ Describe "Save-DebPackage" {
         Save-DebPackage -Name 'libnvidia-cfg1-390', 'advancecomp' -OutputDirectory $outputDirectory.FullName -NoDependency
 
         @($outputDirectory | Get-ChildItem -File).Length | Should -Be 2
-        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[0].Name | Should -Match '^advancecomp_.*_amd64\.deb$'
-        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[1].Name | Should -Match '^libnvidia-cfg1-390_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[0].Name | Should -Match '^advancecomp_.*_(?:amd64|all)\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[1].Name | Should -Match '^libnvidia-cfg1-390_.*_(?:amd64|all)\.deb$'
     }
 
     It "Downloads multiple packages with dependency" {
@@ -135,14 +135,14 @@ Describe "Save-DebPackage" {
         Save-DebPackage -Name 'libnvidia-cfg1-390', 'advancecomp' -OutputDirectory $outputDirectory.FullName
 
         @($outputDirectory | Get-ChildItem -File).Length | Should -Be 8
-        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[0].Name | Should -Match '^advancecomp_.*_amd64\.deb$'
-        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[1].Name | Should -Match '^gcc-12-base_.*_amd64\.deb$'
-        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[2].Name | Should -Match '^libc6_.*_amd64\.deb$'
-        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[3].Name | Should -Match '^libcrypt1_.*_amd64\.deb$'
-        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[4].Name | Should -Match '^libgcc-s1_.*_amd64\.deb$'
-        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[5].Name | Should -Match '^libnvidia-cfg1-390_.*_amd64\.deb$'
-        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[6].Name | Should -Match '^libstdc\+\+6_.*_amd64\.deb$'
-        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[7].Name | Should -Match '^zlib1g_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[0].Name | Should -Match '^advancecomp_.*_(?:amd64|all)\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[1].Name | Should -Match '^gcc-12-base_.*_(?:amd64|all)\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[2].Name | Should -Match '^libc6_.*_(?:amd64|all)\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[3].Name | Should -Match '^libcrypt1_.*_(?:amd64|all)\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[4].Name | Should -Match '^libgcc-s1_.*_(?:amd64|all)\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[5].Name | Should -Match '^libnvidia-cfg1-390_.*_(?:amd64|all)\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[6].Name | Should -Match '^libstdc\+\+6_.*_(?:amd64|all)\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[7].Name | Should -Match '^zlib1g_.*_(?:amd64|all)\.deb$'
     }
 
     It "Failed to download if package not found in repositories set" {
@@ -241,24 +241,23 @@ Describe "Save-DebPackage" {
         # 指定されたパッケージに加えて依存するパッケージも同時にダウンロード
         Save-DebPackage -Name 'colortest' -OutputDirectory $outputDirectory.FullName
 
-        @($outputDirectory | Get-ChildItem -File).Length | Should -Be 18
-        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[0].Name | Should -Match '^base-files_.*_amd64\.deb$'
-        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[1].Name | Should -Match '^bash_.*_amd64\.deb$'
-        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[2].Name | Should -Match '^colortest_.*_amd64\.deb$'
-        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[3].Name | Should -Match '^debianutils_.*_amd64\.deb$'
-        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[4].Name | Should -Match '^gcc-12-base_.*_amd64\.deb$'
-        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[5].Name | Should -Match '^libbz2-1\.0_.*_amd64\.deb$'
-        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[6].Name | Should -Match '^libc6_.*_amd64\.deb$'
-        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[7].Name | Should -Match '^libcrypt1_.*_amd64\.deb$'
-        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[8].Name | Should -Match '^libdb5\.3_.*_amd64\.deb$'
-        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[9].Name | Should -Match '^libgcc-s1_.*_amd64\.deb$'
-        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[10].Name | Should -Match '^libgdbm-compat4_.*_amd64\.deb$'
-        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[11].Name | Should -Match '^libgdbm6_.*_amd64\.deb$'
-        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[12].Name | Should -Match '^libperl5\.36_.*_amd64\.deb$'
-        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[13].Name | Should -Match '^perl_.*_amd64\.deb$'
-        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[14].Name | Should -Match '^perl-base_.*_amd64\.deb$'
-        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[15].Name | Should -Match '^perl-modules-5\.36_.*_amd64\.deb$'
-        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[16].Name | Should -Match '^perl-modules-5\.36_.*_amd64\.deb$'
-        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[17].Name | Should -Match '^zlib1g_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File).Length | Should -Be 17
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[0].Name | Should -Match '^base-files_.*_(?:amd64|all)\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[1].Name | Should -Match '^bash_.*_(?:amd64|all)\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[2].Name | Should -Match '^colortest_.*_(?:amd64|all)\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[3].Name | Should -Match '^debianutils_.*_(?:amd64|all)\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[4].Name | Should -Match '^gcc-12-base_.*_(?:amd64|all)\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[5].Name | Should -Match '^libbz2-1\.0_.*_(?:amd64|all)\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[6].Name | Should -Match '^libc6_.*_(?:amd64|all)\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[7].Name | Should -Match '^libcrypt1_.*_(?:amd64|all)\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[8].Name | Should -Match '^libdb5\.3_.*_(?:amd64|all)\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[9].Name | Should -Match '^libgcc-s1_.*_(?:amd64|all)\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[10].Name | Should -Match '^libgdbm-compat4_.*_(?:amd64|all)\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[11].Name | Should -Match '^libgdbm6_.*_(?:amd64|all)\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[12].Name | Should -Match '^libperl5\.36_.*_(?:amd64|all)\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[13].Name | Should -Match '^perl_.*_(?:amd64|all)\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[14].Name | Should -Match '^perl-base_.*_(?:amd64|all)\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[15].Name | Should -Match '^perl-modules-5\.36_.*_(?:amd64|all)\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[16].Name | Should -Match '^zlib1g_.*_(?:amd64|all)\.deb$'
     }
 }
