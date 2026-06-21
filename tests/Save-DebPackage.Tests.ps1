@@ -207,4 +207,58 @@ Describe "Save-DebPackage" {
         # パッケージ一覧を更新せずにパッケージをダウンロード
         { Save-DebPackage -Name 'libc6' -OutputDirectory $outputDirectory.FullName -NoDependency } | Should -Throw "Failed to download. Package list not updated"
     }
+
+    It "Downloads packages with dependency like packagename:any" {
+        # パッケージをダウンロードするリポジトリを設定する
+        Set-DebRepository -Repository @(
+            [PSCustomObject]@{
+                Type         = 'deb'
+                Uri          = 'http://deb.debian.org/debian/'
+                Suite        = 'bookworm'
+                Component    = 'main'
+                Architecture = 'amd64'
+            }
+            [PSCustomObject]@{
+                Type         = 'deb'
+                Uri          = 'http://deb.debian.org/debian/'
+                Suite        = 'bookworm-updates'
+                Component    = 'main'
+                Architecture = 'amd64'
+            }
+            [PSCustomObject]@{
+                Type         = 'deb'
+                Uri          = 'http://deb.debian.org/debian-security/'
+                Suite        = 'bookworm-security'
+                Component    = 'main'
+                Architecture = 'amd64'
+            }
+        )
+
+        # 設定されたリポジトリからパッケージ一覧を取得する
+        Update-DebRepository
+
+        $outputDirectory = New-Item -Path (Join-Path -Path 'TestDrive:' -ChildPath 'out') -ItemType Directory
+        # 指定されたパッケージに加えて依存するパッケージも同時にダウンロード
+        Save-DebPackage -Name 'colortest' -OutputDirectory $outputDirectory.FullName
+
+        @($outputDirectory | Get-ChildItem -File).Length | Should -Be 18
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[0].Name | Should -Match '^base-files_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[1].Name | Should -Match '^bash_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[2].Name | Should -Match '^colortest_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[3].Name | Should -Match '^debianutils_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[4].Name | Should -Match '^gcc-12-base_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[5].Name | Should -Match '^libbz2-1\.0_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[6].Name | Should -Match '^libc6_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[7].Name | Should -Match '^libcrypt1_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[8].Name | Should -Match '^libdb5\.3_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[9].Name | Should -Match '^libgcc-s1_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[10].Name | Should -Match '^libgdbm-compat4_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[11].Name | Should -Match '^libgdbm6_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[12].Name | Should -Match '^libperl5\.36_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[13].Name | Should -Match '^perl_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[14].Name | Should -Match '^perl-base_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[15].Name | Should -Match '^perl-modules-5\.36_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[16].Name | Should -Match '^perl-modules-5\.36_.*_amd64\.deb$'
+        @($outputDirectory | Get-ChildItem -File | Sort-Object Name)[17].Name | Should -Match '^zlib1g_.*_amd64\.deb$'
+    }
 }
