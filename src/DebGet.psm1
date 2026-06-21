@@ -294,7 +294,7 @@ function Get-ParsedDependsString {
         $selectedPkg = $null
         foreach ($opt in $options) {
             $opt = $opt.Trim()
-            if ($opt -match '^([a-zA-Z0-9.\-_+:]+)(?:\s*\(.*\))?$') {
+            if ($opt -match '^([a-zA-Z0-9.\-_+]+)(?::[a-zA-Z0-9]+)?(?:\s*\(.*\))?$') {
                 $pkgName = $matches[1].Trim()
                 if ($null -eq $selectedPkg) {
                     $selectedPkg = $pkgName
